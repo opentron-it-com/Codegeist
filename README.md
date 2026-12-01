@@ -33,6 +33,17 @@ While mainstream AI frameworks rely on heavy Python runtimes (LangChain, CrewAI,
 - [Executive summary](EXECUTIVE_SUMMARY.md)
 - [Developer architecture diagram](DEVELOPER_ARCHITECTURE.md)
 - [REST API reference](API_REFERENCE.md)
+- [TronContext Forge app](troncontext-forge/README.md)
+- [Java backend](java/opentron-java/backend/README.md)
+
+## Atlassian app: TronContext
+
+This repository includes TronContext, a Forge app for context-aware Jira
+triage. Its Jira issue panel and Rovo agent use the OpenTron backend to return
+a structured complexity score, rationale, priority and routing suggestions.
+Evaluation is read-only; Jira changes happen only after a user applies a
+recommendation. See the [Forge app guide](troncontext-forge/README.md) for
+deployment, judge access, and the current Teamwork Graph limitation.
 
 ---
 

@@ -36,6 +36,12 @@ routing domains, matched references, an approval-required flag, and a trace ID.
 The response's `approvalRequired` flag is advisory; this endpoint does not
 apply Jira changes or create an approval request.
 
+The [TronContext Forge app](../../../troncontext-forge/README.md) retrieves
+Atlassian context and sends the normalized request to this endpoint with bearer
+authentication. Confluence and Teamwork Graph retrieval happen in Forge;
+this backend evaluates the supplied context and records a trace. Jira writes
+remain in Forge and occur only after the user selects Apply.
+
 Configure the shared bearer credential before using the endpoint:
 
 ```powershell

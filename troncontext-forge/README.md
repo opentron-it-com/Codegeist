@@ -1,10 +1,11 @@
 # TronContext Forge app
 
-TronContext helps software teams triage Jira work using issue details, linked
-Jira work, Confluence decisions, and Teamwork Graph goals. It returns a
-deterministic complexity score, rationale, priority and routing suggestions,
-matched references, and a trace ID. A Jira issue panel presents the evaluation;
-a Rovo agent can invoke the same read-only evaluation action.
+TronContext helps software teams triage Jira work using issue details and
+available linked context, including Jira work, explicitly linked Confluence
+decisions, and Teamwork Graph goals when the current user can access them. It
+returns a deterministic complexity score, rationale, priority and routing
+suggestions, matched references, and a trace ID. A Jira issue panel presents
+the evaluation; a Rovo agent can invoke the same read-only evaluation action.
 
 Applying a recommendation is a separate, explicit Jira action. It preserves an
 existing priority when that priority is already higher, adds triage labels, and
@@ -25,6 +26,13 @@ occur only after the user clicks Apply. Teamwork Graph is a Forge Preview API;
 its results are user-permission-filtered, and missing scopes can appear as an
 empty result without an API error. The panel reports query failures and empty
 visible goal results as warnings rather than inventing context.
+
+In the current production site, Jira panel evaluation, Apply, and the Rovo
+triage action have been exercised. Teamwork Graph goal retrieval has not been
+verified: the panel reports an organization-permission error, and the Rovo
+action reports that its invocation lacks a site cloud ID. Do not claim the
+Teamwork Graph bonus until access is resolved and a real linked goal is
+returned.
 
 ## Configure and deploy
 
@@ -87,26 +95,28 @@ accepting the updated scopes.
 
 The backend is available at `https://d3rd432lti8ara.cloudfront.net`. The
 production Forge app is deployed and installed on
-`one-atlas-tyem.atlassian.net`; a judge installation link still needs to be
-generated. The local development tunnel is not a shareable service. Before
-submitting:
+`one-atlas-tyem.atlassian.net`. Sharing is enabled for anyone, and a signed
+judge installation link for Jira and Confluence has been generated. Use the
+**TronContext judge installation link** saved with the submission artifacts;
+do not commit its signed URL to this repository. If it is unavailable or no
+longer works, regenerate it in the
+[Atlassian distribution console](https://developer.atlassian.com/console/myapps/4a272b25-41cc-4047-ac38-de850d2e49fa/manage/distribution).
+The local development tunnel is not a shareable service.
 
 1. Keep the EC2 backend and its persistent data volume available. The host
    stores the API key outside the repository.
 2. Keep the CloudFront HTTPS URL in the Forge manifest and production
    `OPENTRON_BASE_URL` variable. Store the matching bearer key as an encrypted
    Forge production variable.
-3. Follow Atlassian's
-   [Start sharing your app](https://developer.atlassian.com/platform/forge/distribute-your-apps/#start-sharing-your-app/)
-   instructions to create the judge installation link.
-4. Test that link from a separate account/site. Verify the panel, Rovo action,
-   Teamwork Graph goal references, and Apply flow against a disposable issue.
-5. Include the link and any required install permissions in the Devpost
-   submission. Judges must not need your local backend or API key.
-
-For the Teamwork Graph demo, link an accessible goal to the sample Jira issue.
-An empty graph response is reported as a warning rather than fabricated
-context; verify that a real goal is returned before claiming the graph bonus.
+3. Test the judge link from a separate account/site. Verify the issue panel,
+   Rovo action, and Apply flow against a disposable issue. Judges must not need
+   your local backend or API key.
+4. Add the public YouTube demo URL and the judge installation link to Devpost.
+   The submission category is **Apps for Software Teams**; the Rovo agent
+   supports the Best Agents bonus track.
+5. Claim the Teamwork Graph bonus only after the organization permissions and
+   Rovo site context are fixed and a real linked goal is returned. Current
+   production requests surface warnings instead of verified goal context.
 
 ## Local checks
 
