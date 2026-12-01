@@ -22,6 +22,64 @@ The server listens on port `8000` by default so it is a drop-in replacement for
 the existing Python backend used by the frontend. The GCP confidential-worker
 profile instead requires TLS and listens on `8443`.
 
+The `embedded` profile stores H2 data under `~/.opentron` and disables the H2
+web console by default. Set `OPENTRON_H2_CONSOLE_ENABLED=true` only for
+trusted local debugging; do not expose the console on a public host.
+
+## TronContext triage endpoint
+
+`POST /v1/triage/evaluate` accepts a normalized Jira issue and optional
+Confluence decision references and Teamwork Graph context. It deterministically
+scores issue detail, detected work domains, recorded dependencies/owners, and
+risk-sensitive language, then returns a priority recommendation, owner hint,
+routing domains, matched references, an approval-required flag, and a trace ID.
+The response's `approvalRequired` flag is advisory; this endpoint does not
+apply Jira changes or create an approval request.
+
+Configure the shared bearer credential before using the endpoint:
+
+```powershell
+$env:OPENTRON_TRIAGE_API_KEY = "<strong-random-secret>"
+```
+
+In deployed environments, inject this value through the hosting platform's
+secret manager and serve the endpoint only over HTTPS. If the key is unset,
+requests receive `503`; a missing or invalid bearer token receives `401`.
+Requests are validated and bounded: issue descriptions are limited to 20,000
+characters, decision references and graph lists to 30 entries, and graph list
+values to 500 characters. A trace is recorded under `troncontext-triage` using
+the issue key and structured result; the issue description and linked excerpts
+are not stored in the trace.
+
+Example request:
+
+```json
+{
+  "issueKey": "OPS-123",
+  "summary": "Investigate production API latency",
+  "description": "Users report elevated response times.",
+  "issueType": "Bug",
+  "priority": "Medium",
+  "confluenceDecisions": [
+    {
+      "id": "page-42",
+      "title": "API reliability plan",
+      "url": "https://example.atlassian.net/wiki/...",
+      "excerpt": "Keep p95 latency below the agreed threshold."
+    }
+  ],
+  "teamworkGraphContext": {
+    "goals": ["Improve reliability"],
+    "owners": ["Platform"],
+    "relatedWork": ["OPS-120"],
+    "dependencies": ["OPS-118"]
+  }
+}
+```
+
+Call the endpoint with `Authorization: Bearer <secret>`. The OpenAPI contract
+is maintained in `openapi.yaml` and `openapi.json`.
+
 ## CJAE Spring Boot Starter PoC
 
 For an application that already runs inside a verified confidential runtime,

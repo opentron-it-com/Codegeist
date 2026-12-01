@@ -1,0 +1,17 @@
+{
+  "name": "troncontext-forge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Atlassian Forge Jira issue panel and Rovo action for OpenTron triage.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@forge/api": "^8.5.1",
+    "@forge/bridge": "^7.4.0",
+    "@forge/react": "^12.6.0",
+    "@forge/resolver": "^2.0.2",
+    "react": "^18.3.1"
+  }
+}

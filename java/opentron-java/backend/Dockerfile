@@ -1,13 +1,14 @@
-FROM maven:3.9-eclipse-temurin-21 as builder
+FROM maven:3.9-eclipse-temurin-21 AS builder
 
 WORKDIR /build
 
-# Copy entire repo structure
-COPY java/opentron-java/backend/pom.xml ./pom.xml
-COPY java/opentron-java/backend/src ./src
+COPY java/opentron-java/pom.xml ./pom.xml
+COPY java/opentron-java/cli ./cli
+COPY java/opentron-java/gateway-client ./gateway-client
+COPY java/opentron-java/cjae-spring-boot-starter ./cjae-spring-boot-starter
+COPY java/opentron-java/backend ./backend
 
-# Build application (just Spring Boot repackage, skip shade plugin)
-RUN mvn clean package -DskipTests \
+RUN mvn -pl backend -am clean package -DskipTests \
     -Dmaven.javadoc.skip=true \
     -q
 
@@ -17,10 +18,10 @@ FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
 # Copy built jar
-COPY --from=builder /build/target/opentron-java-backend-0.1.0-exec.jar app.jar
+COPY --from=builder /build/backend/target/opentron-java-backend-0.1.0-exec.jar app.jar
 
-# Expose metrics port
-EXPOSE 8080
+# Expose the Spring Boot application port
+EXPOSE 8000
 
 # Run with standard GC settings
 ENTRYPOINT [ \

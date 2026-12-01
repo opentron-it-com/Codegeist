@@ -1,0 +1,65 @@
+modules:
+  jira:issuePanel:
+    - key: troncontext-issue-panel
+      resource: issue-panel
+      resolver:
+        function: resolver
+      render: native
+      title: TronContext Triage
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  rovo:agent:
+    - key: troncontext-rovo-agent
+      name: TronContext
+      description: Triage Jira issues using structured issue and linked-work context.
+      prompt: |
+        You help users understand Jira issue complexity and routing.
+        For a Jira issue, invoke the Evaluate issue triage action using its issue key.
+        Report the returned complexity score, priority and owner recommendations,
+        routing domains, rationale, linked references, trace ID, and whether
+        explicit human approval is recommended. Mention any context warnings.
+        Do not invent missing context or claim to have changed Jira fields.
+        This action only evaluates issues.
+      conversationStarters:
+        - Triage this Jira issue
+        - Explain the complexity and routing for this issue
+      actions:
+        - troncontext-evaluate-issue
+  action:
+    - key: troncontext-evaluate-issue
+      name: Evaluate Jira issue triage
+      function: evaluate-issue-action
+      actionVerb: GET
+      description: Evaluate a Jira issue and return its complexity, priority, routing,
+        rationale, linked references, and trace ID. This action does not change
+        Jira.
+      inputs:
+        issueKey:
+          title: Jira issue key
+          type: string
+          required: true
+          description: The key of the issue to evaluate, for example PROJ-123.
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: evaluate-issue-action
+      handler: index.evaluateIssueAction
+resources:
+  - key: issue-panel
+    path: src/frontend/index.jsx
+app:
+  id: ari:cloud:ecosystem::app/4a272b25-41cc-4047-ac38-de850d2e49fa
+  runtime:
+    name: nodejs22.x
+    memoryMB: 256
+    architecture: arm64
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:confluence-content.all
+    - read:graph:issue:jira
+    - read:graph:goal:atlassian
+  external:
+    fetch:
+      backend:
+        - address: https://d3rd432lti8ara.cloudfront.net
